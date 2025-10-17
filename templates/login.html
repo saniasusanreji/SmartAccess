@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartAccess Phone OTP</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; margin-top: 50px; }
+        .otp-box { font-size: 3em; font-weight: bold; margin: 30px auto; padding: 20px; border: 2px dashed #4CAF50; border-radius: 12px; display: inline-block; }
+        .note { font-size: 1em; color: #555; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>OTP for SmartAccess</h1>
+    <div class="otp-box">{{ otp }}</div>
+    <div class="note">Enter this OTP on your laptop to login.</div>
+
+    <script>
+        // Heartbeat to keep session alive
+        setInterval(() => {
+            fetch('/heartbeat').catch(err => console.log("Disconnected from server"));
+        }, 5000);
+
+        // Poll server for login status to redirect after success
+        setInterval(() => {
+            fetch('/status').then(res => res.json()).then(data => {
+                if(data.logged_in){
+                    window.location.href = '/welcome';
+                }
+            });
+        }, 1000);
+    </script>
+</body>
+</html>

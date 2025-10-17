@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartAccess Login</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        .qr-container img { width: 250px; height: 250px; }
+        .otp-input { width: 60%; padding: 15px; font-size: 1.5em; margin: 20px auto; display: block; border: 1px solid #ccc; border-radius: 8px; }
+        .submit-btn { padding: 10px 20px; font-size: 1.2em; border: none; border-radius: 8px; background-color: #4CAF50; color: white; cursor: pointer; }
+        .error-msg { color: red; margin-top: 10px; }
+        .note { font-size: 0.9em; color: #555; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>SmartAccess</h1>
+    <p>Scan the QR code with your authorized phone and enter OTP below:</p>
+
+    <div class="qr-container">
+        <img id="qr-image" src="data:image/png;base64,{{ qr_image }}" alt="QR Code">
+    </div>
+
+    <form action="/verify" method="post">
+        <input type="hidden" name="token" value="{{ token }}">
+        <input type="text" name="otp" class="otp-input" placeholder="Enter OTP" required>
+        <button type="submit" class="submit-btn">Verify</button>
+    </form>
+
+    {% if error %}
+        <div class="error-msg">{{ error }}</div>
+    {% endif %}
+
+    <div class="note">QR refreshes every 60 seconds if unused.</div>
+
+    <script>
+        // Poll server for login status
+        setInterval(() => {
+            fetch('/status').then(res => res.json()).then(data => {
+                if(data.logged_in){
+                    window.location.href = '/welcome';
+                }
+            });
+        }, 1000);
+
+        // Refresh QR image every 60s if not logged in
+        setInterval(() => {
+            fetch('/').then(res => res.text()).then(html => {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newQR = doc.getElementById('qr-image').src;
+                document.getElementById('qr-image').src = newQR;
+            });
+        }, 60000);
+    </script>
+</body>
+</html>
